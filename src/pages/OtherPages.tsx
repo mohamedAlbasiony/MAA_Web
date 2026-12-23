@@ -1,0 +1,24 @@
+import { ArrowLeft, ArrowLeftRight, CheckCircle2, ChevronLeft, LockKeyhole, ScanSearch, Send, ShieldCheck, Smartphone, Store, UserRound, Users } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { Brand } from '../components/Layout';
+import { Badge, deviceStatus, PageHeader } from '../components/UI';
+import { roleNames } from '../data';
+import type { Device, Role } from '../types';
+export function Welcome({onEnter,onHome}:{onEnter:(r:Role)=>void;onHome:()=>void}){
+ const [role,setRole]=useState<Role>('user');
+ return <div className="welcome"><section className="welcome-visual"><Brand/><div><ShieldCheck size={58}/><h1>هاتفك.<br/>ملكيتك.<br/>أمانك.</h1><p>منصة هواتفي لإدارة الأجهزة وتوثيق معاملاتها.</p></div><small>MY PHONES · النسخة التجريبية</small></section><section className="welcome-form"><div><button className="back-home" onClick={onHome}>العودة للرئيسية <ChevronLeft size={16}/></button><div className="mobile-brand"><Brand/></div><span className="icon-tile blue"><LockKeyhole size={25}/></span><h1>مرحبًا بك في هواتفي</h1><p>اختر نوع الحساب لاستعراض واجهته التجريبية. لا يلزم تسجيل بيانات حقيقية.</p><div className="role-options">{(Object.keys(roleNames) as Role[]).map(r=>{const Icon=r==='user'?UserRound:r==='merchant'?Store:r==='officer'?ShieldCheck:Users;return <button key={r} className={role===r?'role-option selected':'role-option'} onClick={()=>setRole(r)}><Icon size={22}/><b>{roleNames[r]}</b>{role===r&&<CheckCircle2 size={18}/>}</button>})}</div><button className="primary-button wide" onClick={()=>onEnter(role)}>دخول إلى النسخة التجريبية <ArrowLeft size={20}/></button><p className="fine-print">واجهة فقط · لا يتم إنشاء حساب أو إرسال بيانات.</p></div></section></div>
+}
+export function CheckPage({devices}:{devices:Device[]}){
+ const [query,setQuery]=useState('');const [submitted,setSubmitted]=useState(false);
+ const found=devices.find(d=>[d.id,d.identifier].some(v=>v.toLowerCase()===query.trim().toLowerCase()));
+ const submit=(e:FormEvent)=>{e.preventDefault();setSubmitted(true)};
+ return <><PageHeader title="فحص جهاز" description="استعرض حالة الأجهزة الموجودة في سجلات العرض فقط."/><div className="panel check-panel"><span className="icon-tile blue big"><ScanSearch size={31}/></span><h2>تحقق من معرف الجهاز</h2><p>جرّب أحد المعرفات التجريبية الموجودة في أجهزتي؛ لا تستخدم رقم IMEI حقيقيًا.</p><form onSubmit={submit}><label htmlFor="identifier">معرف الجهاز التجريبي</label><input id="identifier" dir="ltr" placeholder="DEV-1042" value={query} onChange={e=>{setQuery(e.target.value);setSubmitted(false)}} required/><button className="primary-button"><ScanSearch size={20}/> فحص الجهاز</button></form>{submitted&&<div className="check-result">{found?<><Smartphone size={26}/><div><b>{found.name}</b><p>حالة السجل التجريبي</p><Badge status={deviceStatus[found.status]}/></div></>:<><ScanSearch size={25}/><div><b>لا توجد نتيجة تجريبية مطابقة</b><p>لا يعني ذلك أن أي جهاز حقيقي سليم أو مسروق.</p></div></>}</div>}</div></>
+}
+export function MessagesPage(){
+ const [text,setText]=useState('');const [messages,setMessages]=useState([{sender:'store',text:'أهلاً بك! كيف يمكنني مساعدتك في تجربة هواتفي؟'}]);
+ return <><PageHeader title="المحادثات" description="واجهة تجريبية للتواصل مع المتاجر."/><div className="panel chat"><aside><h2>المحادثات</h2><div className="chat-contact"><span className="avatar">ت</span><div><b>متجر التقنية</b><small>محادثة تجريبية</small></div><ChevronLeft size={17}/></div></aside><section><div className="chat-head"><span className="avatar">ت</span><div><b>متجر التقنية</b><small>لا يوجد اتصال حقيقي</small></div></div><div className="chat-messages">{messages.map((m,i)=><div key={i} className={'bubble '+(m.sender==='me'?'mine':'')}>{m.text}</div>)}</div><form onSubmit={e=>{e.preventDefault();if(text.trim()){setMessages(m=>[...m,{sender:'me',text:text.trim()}]);setText('')}}}><input aria-label="رسالة" value={text} onChange={e=>setText(e.target.value)} placeholder="اكتب رسالة تجريبية..."/><button className="primary-button" aria-label="إرسال تجريبي"><Send size={19}/></button></form></section></div></>
+}
+export function SettingsPage({role,onSave}:{role:Role;onSave:()=>void}){
+ const [name,setName]=useState('حساب تجريبي');const [enabled,setEnabled]=useState(true);
+ return <><PageHeader title="الإعدادات" description="تفضيلات العرض المحلي."/><form className="panel form-panel" onSubmit={e=>{e.preventDefault();onSave()}}><h2>الملف الشخصي</h2><label>اسم العرض<input value={name} onChange={e=>setName(e.target.value)} required/></label><label>الدور<input value={roleNames[role]} readOnly/></label><label className="toggle-row"><input type="checkbox" checked={enabled} onChange={e=>setEnabled(e.target.checked)}/> عرض تنبيهات الواجهة</label><p className="fine-print">هذه التفضيلات تجريبية داخل الصفحة، ولا ترتبط بحساب حقيقي.</p><button className="primary-button"><ArrowLeftRight size={18}/> حفظ التفضيلات</button></form></>
+}
